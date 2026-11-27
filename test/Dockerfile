@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
-ARG NGINX_NJS_IMAGE=nginx-njs:1.26.3-0.8.9
+ARG FROM_IMAGE=nginx-njs:2
 
-FROM $NGINX_NJS_IMAGE
+FROM $FROM_IMAGE
 
 ARG NGINX_HOME
 

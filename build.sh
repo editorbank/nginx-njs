@@ -10,6 +10,6 @@ docker build . \
   --build-arg "NGINX_VERSION=${NGINX_VERSION}" \
   --build-arg "NGINX_HOME=${NGINX_HOME}" \
   --build-arg "NJS_VERSION=${NJS_VERSION}" \
-  --progress=plain $@ 2>&1 | tee build-$(date -Iseconds).log
+  --progress=plain $@ 2>&1 | tee build-$(date +%y%m%d-%H%M%S).log
 
 echo OK
