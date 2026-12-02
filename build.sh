@@ -1,9 +1,9 @@
-set -e -x
+set -xueo pipefail
 cd "$(dirname $0)"; source project.properties
 
-[ -f "$1" ] && { DOCKERFILE=$1; shift 1; } || DOCKERFILE="./Dockerfile"
+[ -f "${1:-}" ] && { DOCKERFILE=$1; shift 1; } || DOCKERFILE="./Dockerfile"
 
-docker build . \
+$docker build . \
   -t "$BUILD_IMAGE" \
   -f $DOCKERFILE \
   --build-arg "FROM_IMAGE=${FROM_IMAGE}" \

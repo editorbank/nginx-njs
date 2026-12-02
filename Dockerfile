@@ -28,9 +28,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 #    && tar -xzf nginx-${NGINX_VERSION}.tar.gz \
 #    && git clone --branch ${NJS_VERSION} --depth 1 https://github.com/nginx/njs
 
-# из локальной папки
-COPY ./src/njs /usr/src/njs
-COPY ./src/nginx-${NGINX_VERSION} /usr/src/nginx-${NGINX_VERSION}
+## из локальной папки
+COPY ./src /usr/src
 
 # Сборка Nginx + динамический модуль njs + обычный набор флагов
 WORKDIR /usr/src/nginx-${NGINX_VERSION}
@@ -64,6 +63,8 @@ COPY --from=builder ${NGINX_HOME} ${NGINX_HOME}
 RUN ln ${NGINX_HOME}/sbin/nginx /usr/local/sbin/nginx \
     && apt-get update && apt-get install -y --no-install-recommends \
         libxml2 libpcre2-8-0 libpcre3 zlib1g libssl3 \
+        curl \
+        zip unzip \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR ${NGINX_HOME}
