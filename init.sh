@@ -2,7 +2,7 @@ set -e -x
 cd "$(dirname $0)"; source project.properties
 
 # Качаем образ ОС локально для ускорения сборки
-docker pull $FROM_IMAGE
+#docker pull $FROM_IMAGE
 
 
 # Качаем исходники nginx и njs (на теге, чтобы сборка была воспроизводимой)
