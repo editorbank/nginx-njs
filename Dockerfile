@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 
 ARG NGINX_HOME=/app/nginx
 ARG NGINX_VERSION=1.26.3
@@ -6,7 +5,7 @@ ARG NJS_VERSION=0.8.9
 ARG FROM_IMAGE=registry.astralinux.ru/library/astra/ubi18:1.8.6
 
 # ---------- Этап 1: сборка ----------
-FROM $FROM_IMAGE AS builder
+FROM ${FROM_IMAGE} AS builder
 
 ARG NGINX_HOME
 ARG NGINX_VERSION
@@ -34,7 +33,7 @@ COPY ./src /usr/src
 # Сборка Nginx + динамический модуль njs + обычный набор флагов
 WORKDIR /usr/src/nginx-${NGINX_VERSION}
 RUN ./configure \
-        --prefix=${NGINX_HOME} \
+        --prefix=/app/nginx \
         --with-http_ssl_module \
         --with-http_v2_module \
         --with-stream \
@@ -53,21 +52,22 @@ RUN ./configure \
         \
     && make -j"$(nproc)" \
     && make install \
-    && find ${NGINX_HOME} -type f
+    && find /app/nginx -type f
 
 # ---------- Этап 2: рантайм ----------
-FROM $FROM_IMAGE
+FROM ${FROM_IMAGE}
 ARG NGINX_HOME
+
 # Установка Nginx и рантаймовых версий нужных ему библиотек.
-COPY --from=builder ${NGINX_HOME} ${NGINX_HOME}
-RUN ln ${NGINX_HOME}/sbin/nginx /usr/local/sbin/nginx \
+COPY --from=builder /app/nginx /app/nginx
+RUN ln /app/nginx/sbin/nginx /usr/local/sbin/nginx \
     && apt-get update && apt-get install -y --no-install-recommends \
         libxml2 libpcre2-8-0 libpcre3 zlib1g libssl3 \
         curl \
         zip unzip \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR ${NGINX_HOME}
+WORKDIR /app/nginx
 EXPOSE 80
 
 # nginx в контейнере запускаем на переднем плане
